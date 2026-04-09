@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  SUPERADMIN
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(ADMIN)
+  resetOtp  String?  
+  resetOtpExpires DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+model Project {
+  id          Int            @id @default(autoincrement())
+  title       String
+  client      String
+  location    String
+  year        Int
+  status      String
+  category    String
+  description String         @db.Text
+  images      ProjectImage[] // Relasi ke banyak gambar
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model ProjectImage {
+  id        Int      @id @default(autoincrement())
+  url       String
+  type      String   // Bakal diisi 'thumbnail' atau 'detail'
+  projectId Int
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Service {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  name        String
+  description String   @db.Text
+  status      String   @default("Aktif")
+  imageUrl    String?
+  features    String?  @db.Text // Kita simpan fitur sebagai JSON string
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+
+model Post {
+  id        Int      @id @default(autoincrement())
+  title     String
+  slug      String   @unique
+  excerpt   String   @db.Text
+  content   String   @db.Text
+  category  String
+  status    String   @default("Draft")
+  imageUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AboutSetting {
+  id           Int      @id @default(1) // Kita paksa ID 1 agar hanya ada 1 data
+  title        String
+  description  String   @db.Text
+  rating       String   @default("4.8")
+  imageTop     String?  // Gambar besar atas
+  imageBottom  String?  // Gambar kecil bawah
+  missions     String   @db.Text // Kita simpan sebagai JSON string array
+  updatedAt    DateTime @updatedAt
+}
+
+
+model Faq {
+  id        Int      @id @default(autoincrement())
+  question  String
+  answer    String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model HeroSetting {
+  id          Int      @id @default(1)
+  title       String   @db.Text
+  subtitle    String?
+  description String   @db.Text
+  location    String   @default("Bandung")
+  imageUrl    String?
+  buttonText  String   @default("Konsultasi Sekarang")
+  buttonLink  String   @default("/explore")
+  updatedAt   DateTime @updatedAt
+}
+
+
+model AdvantageSetting {
+  id              Int      @id @default(1)
+  title           String   @db.Text
+  description     String   @db.Text
+  skills          String   @db.Text // Simpan sebagai JSON string array of objects
+  totalClients    Int      @default(50)
+  imageUrl        String?
+  updatedAt       DateTime @updatedAt
+}
+
+
+model ServiceSetting {
+  id          Int      @id @default(1)
+  title       String   @db.Text
+  description String   @db.Text
+  stats       String   @db.Text // Simpan sebagai JSON string
+  updatedAt   DateTime @updatedAt
+}
+
+model Testimonial {
+  id        Int      @id @default(autoincrement())
+  name      String
+  title     String
+  review    String   @db.Text
+  rating    Int      @default(5)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+model ContactSetting {
+  id          Int      @id @default(1)
+  title       String   @db.Text
+  description String   @db.Text
+  buttonText  String   @default("Konsultasi Sekarang")
+  buttonLink  String   @default("/contact")
+  imageUrl    String?
+  updatedAt   DateTime @updatedAt
+}
+
+
+model Team {
+  id          Int      @id @default(autoincrement())
+  name        String
+  role        String
+  description String   @db.Text
+  image       String   // Path gambar
+  instagram   String?
+  facebook    String?
+  twitter     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
